@@ -29,3 +29,54 @@ HTTP.DELETE /graph/{edgeEventID}
 The full description of the web service can be found in the followings: 
 - [Chronoweb OpenAPI 3.1 specification](https://github.com/dfpl/chronograph/blob/main/openapi/chronoweb.json)
 - [over Swagger-UI](https://app.swaggerhub.com/apis/BJW0829/Chronoweb/1.0.0)
+
+## Example: temporal information diffusion
+<img src="https://github.com/dfpl/chronograph/blob/main/figure/example.png" width="1500px"  title="Github_Logo"/>
+
+### Create a graph
+```bash
+HTTP.PUT /graph/Jack|contact|Mary_1
+HTTP.PUT /graph/Mary|contact|Jack_1
+
+HTTP.PUT /graph/Sarah|contact|David_2
+HTTP.PUT /graph/David|contact|Sarah_2
+
+HTTP.PUT /graph/Jack|contact|Sarah_3
+HTTP.PUT /graph/Sarah|contact|Jack_3
+
+HTTP.PUT /graph/Sarah|contact|Mary_4
+HTTP.PUT /graph/Mary|contact|Sarah_4
+
+HTTP.PUT /graph/David|contact|Mary_5
+HTTP.PUT /graph/Mary|contact|David_5
+
+HTTP.PUT /graph/David|contact|Emma_6
+HTTP.PUT /graph/Emma|contact|David_6
+
+HTTP.PUT /graph/Sarah|contact|David_7
+HTTP.PUT /graph/David|contact|Sarah_7
+```
+
+### Subscribe Jack with 'IsAfterReachability' Kairos program at a time 0
+```bash
+HTTP.GET /graph/0/IsAfterReachability/Jack
+```
+
+### Exploit an incrementally updated result, called Gamma Table
+```bash
+HTTP.GET /gammaTable/0/IsAfterReachability/Jack
+```
+```json
+{
+ "time" : 0,
+ "source": "Jack",
+ "program": "IsAfterReachability",
+ "gamma" : {
+  "Jack" : 0,
+  "Sarah" : 3,
+  "David" : 5,
+  "Mary" : 1,
+  "Emma" : 6
+ }
+}
+```
